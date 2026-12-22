@@ -523,3 +523,8 @@ h1.invalid {
   background-color: #242424;
   color: white;
 }
+
+:root[data-theme="light"] {   
+  background-color: white;
+  color: black;
+}

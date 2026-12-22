@@ -6,6 +6,7 @@ function Home() {
 
   return (
     <>
+      <div className='background'></div>
       <h1>Monster Misfire's Web App Repository</h1>
       <br/>
       <ul>
