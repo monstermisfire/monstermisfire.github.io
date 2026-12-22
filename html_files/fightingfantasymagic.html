@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="">
+    <meta name="author" content="Callum West">
+    <meta property="og:title" content="" />
+    <meta property="og:description" content="" />
+    <meta property="og:url" content="" />
+    <meta property="og:image" content="" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:image" content=""/>
+    <meta name="twitter:title" content=""/>
+    <meta name="twitter:description" content=""/>
+    <meta name="twitter:url" content=""/>
+    <title>Fighting Fantasy Adventure Sheet - Magic</title>
+    <script language="JavaScript">
+
+        const diceSymbol = ["","⚀","⚁","⚂","⚃","⚄","⚅"];
+
+        let encounterCount = 1;
+
+        function validateValues() {
+            let initSkill = document.getElementById("init_skill_input");
+            if (initSkill.value === "") {
+                initSkill.value = 0;
+            }
+            else if (initSkill.value < 0) {
+                initSkill.value = 0;
+            }
+            else if (initSkill.value > 99) {
+                initSkill.value = 99;
+            }
+
+            let skill = document.getElementById("skill_input");
+            if (skill.value === "") {
+                skill.value = 0;
+            }
+            else if (skill.value < 0) {
+                skill.value = 0;
+            }
+            else if (skill.value > 99) {
+                skill.value = 99;
+            }
+
+            let initStamina = document.getElementById("init_stamina_input");
+            if (initStamina.value === "") {
+                initStamina.value = 0;
+            }
+            else if (initStamina.value < 0) {
+                initStamina.value = 0;
+            }
+            else if (initStamina.value > 99) {
+                initStamina.value = 99;
+            }
+
+            let stamina = document.getElementById("stamina_input");
+            if (stamina.value === "") {
+                stamina.value = 0;
+            }
+            else if (stamina.value < 0) {
+                stamina.value = 0;
+            }
+            else if (stamina.value > 99) {
+                stamina.value = 99;
+            }
+
+            let initLuck = document.getElementById("init_luck_input");
+            if (initLuck.value === "") {
+                initLuck.value = 0;
+            }
+            else if (initLuck.value < 0) {
+                initLuck.value = 0;
+            }
+            else if (initLuck.value > 99) {
+                initLuck.value = 99;
+            }
+
+            let luck = document.getElementById("luck_input");
+            if (luck.value === "") {
+                luck.value = 0;
+            }
+            else if (luck.value < 0) {
+                luck.value = 0;
+            }
+            else if (luck.value > 99) {
+                luck.value = 99;
+            }
+
+            let magic = document.getElementById("magic_input");
+            if (magic.value === "") {
+                magic.value = 0;
+            }
+            else if (magic.value < 0) {
+                magic.value = 0;
+            }
+            else if (magic.value > 99) {
+                magic.value = 99;
+            }
+
+            let gold = document.getElementById("gold_input");
+            if (gold.value === "") {
+                gold.value = 0;
+            }
+            else if (gold.value < 0) {
+                gold.value = 0;
+            }
+            else if (gold.value > 999) {
+                gold.value = 999;
+            }
+
+            for (i = 0; i < 12; i++) {
+
+                let num = i + 1;
+
+                let input = "enc" + num + "_skill_input";
+
+                let encounterSkill = document.getElementById(input);
+                if (encounterSkill.value === "") {
+                    encounterSkill.value = 0;
+                }
+                else if (encounterSkill.value < 0) {
+                    encounterSkill.value = 0;
+                }
+                else if (encounterSkill.value > 99) {
+                    encounterSkill.value = 99;
+                }
+
+                input = "enc" + num + "_stamina_input";
+
+                let encounterStamina = document.getElementById(input);
+                if (encounterStamina.value === "") {
+                    encounterStamina.value = 0;
+                }
+                else if (encounterStamina.value < 0) {
+                    encounterStamina.value = 0;
+                }
+                else if (encounterStamina.value > 99) {
+                    encounterStamina.value = 99;
+                }
+
+                input = "enc" + num + "_input";
+
+                let encounterInput = document.getElementById(input);
+                if (encounterInput.value === "") {
+                    encounterInput.value = 0;
+                }
+                else if (encounterInput.value < 0) {
+                    encounterInput.value = 0;
+                }
+                else if (encounterInput.value > 99) {
+                    encounterInput.value = 99;
+                }
+
+            }
+            
+        }
+
+        function clearAll() {
+            localStorage.clear();
+            location.reload();
+        }
+
+        function clearEncounter() {
+            document.getElementById("enc1_skill_input").value = 0;
+            document.getElementById("enc1_stamina_input").value = 0;
+            document.getElementById("enc1_input").value = 0;
+
+            document.getElementById("enc2_skill_input").value = 0;
+            document.getElementById("enc2_stamina_input").value = 0;
+            document.getElementById("enc2_input").value = 0;
+
+            document.getElementById("enc3_skill_input").value = 0;
+            document.getElementById("enc3_stamina_input").value = 0;
+            document.getElementById("enc3_input").value = 0;
+
+            document.getElementById("enc4_skill_input").value = 0;
+            document.getElementById("enc4_stamina_input").value = 0;
+            document.getElementById("enc4_input").value = 0;
+
+            document.getElementById("enc5_skill_input").value = 0;
+            document.getElementById("enc5_stamina_input").value = 0;
+            document.getElementById("enc5_input").value = 0;
+
+            document.getElementById("enc6_skill_input").value = 0;
+            document.getElementById("enc6_stamina_input").value = 0;
+            document.getElementById("enc6_input").value = 0;
+
+            document.getElementById("enc7_skill_input").value = 0;
+            document.getElementById("enc7_stamina_input").value = 0;
+            document.getElementById("enc7_input").value = 0;
+
+            document.getElementById("enc8_skill_input").value = 0;
+            document.getElementById("enc8_stamina_input").value = 0;
+            document.getElementById("enc8_input").value = 0;
+
+            document.getElementById("enc9_skill_input").value = 0;
+            document.getElementById("enc9_stamina_input").value = 0;
+            document.getElementById("enc9_input").value = 0;
+
+            document.getElementById("enc10_skill_input").value = 0;
+            document.getElementById("enc10_stamina_input").value = 0;
+            document.getElementById("enc10_input").value = 0;
+
+            document.getElementById("enc11_skill_input").value = 0;
+            document.getElementById("enc11_stamina_input").value = 0;
+            document.getElementById("enc11_input").value = 0;
+
+            document.getElementById("enc12_skill_input").value = 0;
+            document.getElementById("enc12_stamina_input").value = 0;
+            document.getElementById("enc12_input").value = 0;
+            saveInput();
+        }
+
+        function playerOneDice() {
+            let dice = Math.floor(Math.random() * 6) + 1;
+            let symbol = diceSymbol[dice];
+            document.getElementById("player_report_space").innerHTML = `<span class="report_dice">${symbol}</span><span> = </span><span class="report_result_player">${dice}</span>`;
+        }
+
+        function playerTwoDice() {
+            let dice1 = Math.floor(Math.random() * 6) + 1;
+            let dice2 = Math.floor(Math.random() * 6) + 1;
+            let symbol1 = diceSymbol[dice1];
+            let symbol2 = diceSymbol[dice2];
+            document.getElementById("player_report_space").innerHTML = `<span class="report_dice">${symbol1}</span><span> + </span><span class="report_dice">${symbol2}</span><span> = </span><span class="report_result_player">${dice1 + dice2}</span>`;
+        }
+
+        function playerCombat() {
+            let dice1 = Math.floor(Math.random() * 6) + 1;
+            let dice2 = Math.floor(Math.random() * 6) + 1;
+            let symbol1 = diceSymbol[dice1];
+            let symbol2 = diceSymbol[dice2];
+            let skill = Number(document.getElementById("skill_input").value);
+            document.getElementById("player_report_space").innerHTML = `<span class="report_dice">${symbol1}</span><span> + </span><span class="report_dice">${symbol2}</span><span> + </span><span class="report_mod">${skill}</span><span> = </span><span class="report_result_player">${dice1 + dice2 + skill}</span>`;
+        }
+
+        function monsterOneDice() {
+            let dice = Math.floor(Math.random() * 6) + 1;
+            let symbol = diceSymbol[dice];
+            document.getElementById("monster_report_space").innerHTML = `<span class="report_dice">${symbol}</span><span> = </span><span class="report_result_monster">${dice}</span>`;
+        }
+
+        function monsterTwoDice() {
+            let dice1 = Math.floor(Math.random() * 6) + 1;
+            let dice2 = Math.floor(Math.random() * 6) + 1;
+            let symbol1 = diceSymbol[dice1];
+            let symbol2 = diceSymbol[dice2];
+            document.getElementById("monster_report_space").innerHTML = `<span class="report_dice">${symbol1}</span><span> + </span><span class="report_dice">${symbol2}</span><span> = </span><span class="report_result_monster">${dice1 + dice2}</span>`;
+        }
+
+        function monsterCombat() {
+            let dice1 = Math.floor(Math.random() * 6) + 1;
+            let dice2 = Math.floor(Math.random() * 6) + 1;
+            let symbol1 = diceSymbol[dice1];
+            let symbol2 = diceSymbol[dice2];
+            let skill = Number(document.getElementById("monster_skill_input").value);
+            document.getElementById("monster_report_space").innerHTML = `<span class="report_dice">${symbol1}</span><span> + </span><span class="report_dice">${symbol2}</span><span> + </span><span class="report_mod">${skill}</span><span> = </span><span class="report_result_monster">${dice1 + dice2 + skill}</span>`;
+        }
+
+        function saveInput() {
+            validateValues();
+            let sheetObj = {
+                Name: document.getElementById("name_input").value,
+                InitSkill: document.getElementById("init_skill_input").value,
+                Skill: document.getElementById("skill_input").value,
+                InitStamina: document.getElementById("init_stamina_input").value,
+                Stamina: document.getElementById("stamina_input").value,
+                InitLuck: document.getElementById("init_luck_input").checked,
+                Luck: document.getElementById("luck_input").value,
+                Magic: document.getElementById("magic_input").value,
+                Gold: document.getElementById("gold_input").value,
+                Equipment: document.getElementById("equipment_input").value,
+                Spells: document.getElementById("spells_input").value,
+                Notes: document.getElementById("notes_input").value,
+
+                Encounter1Skill: document.getElementById("enc1_skill_input").value,
+                Encounter1Stamina: document.getElementById("enc1_stamina_input").value,
+                Encounter1Input: document.getElementById("enc1_input").value,
+
+                Encounter2Skill: document.getElementById("enc2_skill_input").value,
+                Encounter2Stamina: document.getElementById("enc2_stamina_input").value,
+                Encounter2Input: document.getElementById("enc2_input").value,
+
+                Encounter3Skill: document.getElementById("enc3_skill_input").value,
+                Encounter3Stamina: document.getElementById("enc3_stamina_input").value,
+                Encounter3Input: document.getElementById("enc3_input").value,
+
+                Encounter4Skill: document.getElementById("enc4_skill_input").value,
+                Encounter4Stamina: document.getElementById("enc4_stamina_input").value,
+                Encounter4Input: document.getElementById("enc4_input").value,
+
+                Encounter5Skill: document.getElementById("enc5_skill_input").value,
+                Encounter5Stamina: document.getElementById("enc5_stamina_input").value,
+                Encounter5Input: document.getElementById("enc5_input").value,
+
+                Encounter6Skill: document.getElementById("enc6_skill_input").value,
+                Encounter6Stamina: document.getElementById("enc6_stamina_input").value,
+                Encounter6Input: document.getElementById("enc6_input").value,
+
+                Encounter7Skill: document.getElementById("enc7_skill_input").value,
+                Encounter7Stamina: document.getElementById("enc7_stamina_input").value,
+                Encounter7Input: document.getElementById("enc7_input").value,
+
+                Encounter8Skill: document.getElementById("enc8_skill_input").value,
+                Encounter8Stamina: document.getElementById("enc8_stamina_input").value,
+                Encounter8Input: document.getElementById("enc8_input").value,
+
+                Encounter9Skill: document.getElementById("enc9_skill_input").value,
+                Encounter9Stamina: document.getElementById("enc9_stamina_input").value,
+                Encounter9Input: document.getElementById("enc9_input").value,
+
+                Encounter10Skill: document.getElementById("enc10_skill_input").value,
+                Encounter10Stamina: document.getElementById("enc10_stamina_input").value,
+                Encounter10Input: document.getElementById("enc10_input").value,
+
+                Encounter11Skill: document.getElementById("enc11_skill_input").value,
+                Encounter11Stamina: document.getElementById("enc11_stamina_input").value,
+                Encounter11Input: document.getElementById("enc11_input").value,
+
+                Encounter12Skill: document.getElementById("enc12_skill_input").value,
+                Encounter12Stamina: document.getElementById("enc12_stamina_input").value,
+                Encounter12Input: document.getElementById("enc12_input").value
+            }
+            let saveData = JSON.stringify(sheetObj);
+            localStorage.setItem("data", saveData);
+            //console.log(localStorage.getItem("data"));
+        }
+
+        function loadInput() {
+            let saveData = JSON.parse(localStorage.getItem("data"));
+
+            document.getElementById("name_input").value = saveData.Name;
+            document.getElementById("init_skill_input").value = saveData.InitSkill;
+            document.getElementById("skill_input").value = saveData.Skill;
+            document.getElementById("init_stamina_input").value = saveData.InitStamina;
+            document.getElementById("stamina_input").value = saveData.Stamina;
+            document.getElementById("init_luck_input").checked = saveData.InitLuck;
+            document.getElementById("luck_input").value = saveData.Luck;
+            document.getElementById("magic_input").value = saveData.Magic;
+            document.getElementById("gold_input").value = saveData.Gold;
+            document.getElementById("equipment_input").value = saveData.Equipment;
+            document.getElementById("spells_input").value = saveData.Spells;
+            document.getElementById("notes_input").value = saveData.Notes;
+
+            document.getElementById("enc1_skill_input").value = saveData.Encounter1Skill;
+            document.getElementById("enc1_stamina_input").value = saveData.Encounter1Stamina;
+            document.getElementById("enc1_input").value = saveData.Encounter1Input;
+
+            document.getElementById("enc2_skill_input").value = saveData.Encounter2Skill;
+            document.getElementById("enc2_stamina_input").value = saveData.Encounter2Stamina;
+            document.getElementById("enc2_input").value = saveData.Encounter2Input;
+
+            document.getElementById("enc3_skill_input").value = saveData.Encounter3Skill;
+            document.getElementById("enc3_stamina_input").value = saveData.Encounter3Stamina;
+            document.getElementById("enc3_input").value = saveData.Encounter3Input;
+
+            document.getElementById("enc4_skill_input").value = saveData.Encounter4Skill;
+            document.getElementById("enc4_stamina_input").value = saveData.Encounter4Stamina;
+            document.getElementById("enc4_input").value = saveData.Encounter4Input;
+
+            document.getElementById("enc5_skill_input").value = saveData.Encounter5Skill;
+            document.getElementById("enc5_stamina_input").value = saveData.Encounter5Stamina;
+            document.getElementById("enc5_input").value = saveData.Encounter5Input;
+
+            document.getElementById("enc6_skill_input").value = saveData.Encounter6Skill;
+            document.getElementById("enc6_stamina_input").value = saveData.Encounter6Stamina;
+            document.getElementById("enc6_input").value = saveData.Encounter6Input;
+
+            document.getElementById("enc7_skill_input").value = saveData.Encounter7Skill;
+            document.getElementById("enc7_stamina_input").value = saveData.Encounter7Stamina;
+            document.getElementById("enc7_input").value = saveData.Encounter7Input;
+
+            document.getElementById("enc8_skill_input").value = saveData.Encounter8Skill;
+            document.getElementById("enc8_stamina_input").value = saveData.Encounter8Stamina;
+            document.getElementById("enc8_input").value = saveData.Encounter8Input;
+
+            document.getElementById("enc9_skill_input").value = saveData.Encounter9Skill;
+            document.getElementById("enc9_stamina_input").value = saveData.Encounter9Stamina;
+            document.getElementById("enc9_input").value = saveData.Encounter9Input;
+
+            document.getElementById("enc10_skill_input").value = saveData.Encounter10Skill;
+            document.getElementById("enc10_stamina_input").value = saveData.Encounter10Stamina;
+            document.getElementById("enc10_input").value = saveData.Encounter10Input;
+
+            document.getElementById("enc11_skill_input").value = saveData.Encounter11Skill;
+            document.getElementById("enc11_stamina_input").value = saveData.Encounter11Stamina;
+            document.getElementById("enc11_input").value = saveData.Encounter11Input;
+
+            document.getElementById("enc12_skill_input").value = saveData.Encounter12Skill;
+            document.getElementById("enc12_stamina_input").value = saveData.Encounter12Stamina;
+            document.getElementById("enc12_input").value = saveData.Encounter12Input;
+        }
+
+        function importSheet() {
+            try {
+                let saveData = document.getElementById("import_box").value;
+                localStorage.setItem("data", saveData);
+                loadInput();
+            }
+            catch(err) {
+                document.getElementById("import_box").value = "Invalid import!";
+            }
+        }
+
+        function exportSheet() {
+            if (localStorage.getItem("data")) {
+                document.getElementById("import_box").value = localStorage.getItem("data");
+            }
+            else {
+                document.getElementById("import_box").value = "Sheet empty!";
+            }
+        }
+
+    </script>
+    <style>
+        body {
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            background-color:#202020;
+            color: white;
+            max-width: 100%;
+            width: 550px;
+            margin: 40px auto;
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+        .text_input {
+            background-color: lightgray;
+            border: none;
+            border-radius: 4px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 1em;
+        }
+        .num_stats_container {
+            overflow: auto;
+        }
+        .num_stat {
+            float: left;
+            margin: 10px;
+            background-color:#3d3d3d;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .stat_label {
+            font-size: 1.2em;
+        }
+        .init_stat {
+            background-color: lightgray;
+            border: none;
+            border-radius: 4px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            width: 40px;
+        }
+        .stat {
+            background-color: lightgray;
+            border: none;
+            border-radius: 4px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 1.6em;
+            font-weight: bold;
+            text-align: center;
+            width: 60px;
+            margin: 5px 0;
+        }
+        .big_stat {
+            background-color: lightgray;
+            border: none;
+            border-radius: 4px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 1.6em;
+            font-weight: bold;
+            text-align: center;
+            width: 80px;
+            margin: 5px 0;
+        }
+        .inventory_container {
+            overflow: auto;
+        }
+        .inventory {
+            float: left;
+            margin: 10px;
+            background-color:#3d3d3d;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        .inventory_input {
+            background-color: lightgray;
+            border: none;
+            border-radius: 4px;
+            font-family: Verdana, Geneva, Tahoma, sans-serif;
+            font-size: 1em;
+        }
+        .report {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 2em;
+            font-weight: bold;
+            height: 50px;
+            line-height: 50px;
+            margin-left: 30px;
+        }
+        .report_dice {
+            font-weight: normal;
+        }
+        .report_result_player {
+            color: limegreen;
+        }
+        .report_result_monster {
+            color: red;
+        }
+        .dice_space {
+            background-color:#3d3d3d;
+            padding: 5px;
+            border-radius: 4px;
+        }
+        @media screen and (max-width: 600px){
+        body {
+            width: auto;
+            margin: 0;
+            padding: 0 5px;
+        }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Fighting Fantasy Adventure Sheet - Magic</h1>
+    </header>
+    <main>
+        <button type="button" onclick="clearAll();">Clear All</button>
+        <br>
+        <br>
+        <label class="name_label" for="name_input">Adventurer's Name:</label>
+        <br>
+        <input class="text_input" type="text" id="name_input" maxlength="40" onblur="saveInput();">
+        <div class="num_stats_container">
+            <div class="num_stat">
+                <label class="stat_label" for="skill_input">Skill</label>
+                <br>
+                <label class="init_label" for="init_skill_input">Initial: </label>
+                <input class="init_stat" type="number" id="init_skill_input" name="init_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="skill_input" name="skill_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="stat_label" for="stamina_input">Stamina</label>
+                <br>
+                <label class="init_label" for="init_stamina_input">Initial: </label>
+                <input class="init_stat" type="number" id="init_stamina_input" name="init_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="stamina_input" name="stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="stat_label" for="luck_input">Luck</label>
+                <br>
+                <label class="init_label" for="init_luck_input">Initial: </label>
+                <input class="init_stat" type="number" id="init_luck_input" name="init_luck_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="luck_input" name="luck_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+        </div>
+        <div class="num_stats_container">
+            <div class="num_stat">
+                <label class="stat_label" for="magic_input">Magic</label>
+                <br>
+                <input class="stat" type="number" id="magic_input" name="magic_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="stat_label" for="gold_input">Gold</label>
+                <br>
+                <input class="big_stat" type="number" id="gold_input" name="gold_input" min="0" max="999" onchange="saveInput();" value="0">
+            </div>
+        </div>
+        <div class="inventory_container">
+            <div class="inventory">
+                <label class="stat_label" for="equipment_input">Equipment</label>
+                <br>
+                <textarea class="inventory_input" id="equipment_input" name="equipment_input" rows="8" cols="16" onblur="saveInput();" style="resize: none;"></textarea>
+            </div>
+            <div class="inventory">
+                <label class="stat_label" for="notes_input">Magic Spells</label>
+                <br>
+                <textarea class="inventory_input" id="spells_input" name="spells_input" rows="8" cols="16" onblur="saveInput();" style="resize: none;"></textarea>
+            </div>
+        </div>
+        <div class="inventory_container">
+            <div class="inventory">
+                <label class="stat_label" for="notes_input">Notes</label>
+                <br>
+                <textarea class="inventory_input" id="notes_input" name="notes_input" rows="8" cols="38" onblur="saveInput();" style="resize: none;"></textarea>
+            </div>
+        </div>
+        <div class="dice_space">
+            <label class="stat_label">Player Dice</label>
+            <br>
+            <button type="button" onclick="playerOneDice();">🎲</button>
+            <button type="button" onclick="playerTwoDice();">🎲🎲</button>
+            <button type="button" onclick="playerCombat();">Combat</button>
+            <div class="report" id="player_report_space"></div>
+        </div>
+        <br>
+        <div class="dice_space">
+            <label class="stat_label">Monster Dice</label>
+            <br>
+            <button type="button" onclick="monsterOneDice();">🎲</button>
+            <button type="button" onclick="monsterTwoDice();">🎲🎲</button>
+            <button type="button" onclick="monsterCombat();">Combat</button>
+            <label class="init_label" for="monster_skill_input">Monster Skill: </label>
+            <input class="init_stat" type="number" id="monster_skill_input" name="monster_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+            <div class="report" id="monster_report_space"></div>
+        </div>
+        <br>
+        <label class="stat_label">Encounters</label>
+        <button type="button" onclick="clearEncounter();">Clear Encounters</button>
+        <div class="num_stats_container" id="encounter_space">
+            <div class="num_stat">
+                <label class="init_label" for="enc1_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc1_skill_input" name="enc1_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc1_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc1_stamina_input" name="enc1_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc1_input" name="enc1_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc2_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc2_skill_input" name="enc2_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc2_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc2_stamina_input" name="enc2_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc2_input" name="enc2_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc3_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc3_skill_input" name="enc3_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc3_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc3_stamina_input" name="enc3_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc3_input" name="enc3_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc4_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc4_skill_input" name="enc4_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc4_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc4_stamina_input" name="enc4_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc4_input" name="enc4_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc5_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc5_skill_input" name="enc5_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc5_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc5_stamina_input" name="enc5_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc5_input" name="enc5_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc6_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc6_skill_input" name="enc6_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc6_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc6_stamina_input" name="enc6_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc6_input" name="enc6_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc7_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc7_skill_input" name="enc7_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc7_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc7_stamina_input" name="enc7_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc7_input" name="enc7_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc8_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc8_skill_input" name="enc8_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc8_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc8_stamina_input" name="enc8_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc8_input" name="enc8_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc9_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc9_skill_input" name="enc9_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc9_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc9_stamina_input" name="enc9_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc9_input" name="enc9_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc10_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc10_skill_input" name="enc10_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc10_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc10_stamina_input" name="enc10_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc10_input" name="enc10_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc11_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc11_skill_input" name="enc11_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc11_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc11_stamina_input" name="enc11_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc11_input" name="enc11_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+            <div class="num_stat">
+                <label class="init_label" for="enc12_skill_input">Monster Skill: </label>
+                <input class="init_stat" type="number" id="enc12_skill_input" name="enc12_skill_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <label class="init_label" for="enc12_stamina_input">Monster Stamina: </label>
+                <input class="init_stat" type="number" id="enc12_stamina_input" name="enc12_stamina_input" min="0" max="99" onchange="saveInput();" value="0">
+                <br>
+                <input class="stat" type="number" id="enc12_input" name="enc12_input" min="0" max="99" onchange="saveInput();" value="0">
+            </div>
+        </div>
+        <br>
+        <br>
+        <div class="inventory_container">
+            <div class="inventory">
+                <button type="button" onclick="exportSheet();">Export Character Sheet</button>
+                <button type="button" onclick="importSheet();">Import Character Sheet</button>
+                <br>
+                <textarea class="inventory_input" id="import_box" name="import_box" style="resize: none;" rows="8" cols="38"></textarea>
+            </div>
+        </div>
+        <br>
+        <br>
+    </main>
+    <footer>
+        <p>© Callum West 2022</p> 
+    </footer>
+    <script>
+        //Internet Explorer detection
+        if (window.document.documentMode) {
+            console.log("Incompatible browser detected");
+            alert("Sorry! This browser is not supported.");
+        }
+        else {
+            console.log("Compatible browser detected");
+        }
+
+        if (localStorage.getItem("data")) {
+            loadInput();
+        }
+    </script>
+</body>
+</html>

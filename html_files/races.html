@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free random name picker. Watch your choices race against one another. Simulate fully customisable races to decide a random winner. Adjust individual odds of racers.">
+    <meta name="author" content="Callum West">
+    <meta property="og:title" content="Simulate Races with this Random Name Picker" />
+    <meta property="og:description" content="Free random name picker. Watch your choices race against one another. Simulate fully customisable races to decide a random winner." />
+    <meta property="og:url" content="https://dayattherac.es/" />
+    <meta property="og:image" content="/images/DayAtTheRacesImg.png" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary"/>
+    <meta name="twitter:image" content="/images/DayAtTheRacesImg.png"/>
+    <meta name="twitter:title" content="Simulate Races with this Random Name Picker"/>
+    <meta name="twitter:description" content="Free random name picker. Watch your choices race against one another. Simulate fully customisable races to decide a random winner."/>
+    <meta name="twitter:url" content="https://dayattherac.es/"/>
+    <title>DayAtTheRac.es | Random Name Picker | Race Simulator</title>
+    <link rel="icon" type="image/x-icon" href="/images/DayAtTheRacesIco.ico">
+    <script language="JavaScript">
+        
+        //Day at the Races v1.1 - Callum West © 2022
+        //v1.1 Changes
+        //*Added data validation function that fires when input values are changed
+        //*Added option for individual racer odds in the percentage format
+        //*Added animation for fail state
+
+        //Thank you for taking the time to snoop into my code. This is my first complete project since I started teaching myself Javascript.
+        
+        let raceTimer;
+        let lightMode = false;
+        let indivOdds = false;
+        let indivPerc = false;
+        let allRacers = [];
+        let segments = [];
+        let winners = [];
+        let racersInput = 2;
+        let segmentsInput = 15;
+        let timeDelayInput = 1000;
+        let successCheckInput = 0.5;
+        
+        //Hides the success input field when individual odds are selected
+        //Shows a warning message when individual odds are selected
+        function toggleSuccessInput() {
+            let successSpace = document.getElementById("success_input_space");
+            let percSpace = document.getElementById("perc_space");
+            let oddsError = document.getElementById("odds_warning");
+            
+            radioValue = document.getElementById("same_odds").checked;
+            indivPercent = document.getElementById("indiv_percent").checked;
+            if (radioValue === true) {
+                successSpace.style.display = "block";
+                percSpace.style.display = "none";
+                oddsError.style.display = "none";
+                indivOdds = false;
+                indivPerc = false;
+            }
+            else if (indivPercent === true) {
+                successSpace.style.display = "none";
+                percSpace.style.display = "block";
+                oddsError.style.display = "none";
+                indivOdds = false;
+                indivPerc = true;
+            }
+            else {
+                successSpace.style.display = "none";
+                percSpace.style.display = "none";
+                oddsError.style.display = "block";
+                indivOdds = true;
+                indivPerc = false;
+            }
+        }
+
+        //Checks if data is valid within the min/max ranges set
+        //If data isn't valid, it's automatically set to the nearest valid value
+        function validateValues() {
+            let racersInputCheck = document.getElementById("racer_num_input");
+            if (racersInputCheck.value === "") {
+                racersInputCheck.value = 1;
+            }
+            else if (racersInputCheck.value < 1) {
+                racersInputCheck.value = 1;
+            }
+
+            let segmentsInputCheck = document.getElementById("segment_num_input");
+            if (segmentsInputCheck.value === "") {
+                segmentsInputCheck.value = 1;
+            }
+            else if (segmentsInputCheck.value < 1) {
+                segmentsInputCheck.value = 1;
+            }
+
+            let timeDelayInputCheck = document.getElementById("interval_input");
+            if (timeDelayInputCheck.value === "") {
+                timeDelayInputCheck.value = 0.01;
+            }
+            else if (timeDelayInputCheck.value < 0.01) {
+                timeDelayInputCheck.value = 0.01;
+            }
+            else if (timeDelayInputCheck.value > 3) {
+                document.getElementById("time_warning").style.display = "block";
+                document.getElementById("time_space").style.display = "none";
+            }
+            else {
+                document.getElementById("time_warning").style.display = "none";
+                document.getElementById("time_space").style.display = "block";
+            }
+
+            let successCheckInputCheck = document.getElementById("success_input");
+            if (successCheckInputCheck.value === "") {
+                successCheckInputCheck.value = 1;
+            }
+            else if (successCheckInputCheck.value < 1) {
+                successCheckInputCheck.value = 1;
+            }
+            else if (successCheckInputCheck.value > 100) {
+                successCheckInputCheck.value = 100;
+            }
+        }
+
+        //Prints error message for settings input
+        //No longer required with data validation function
+        /*
+        function printSettingsError() {
+            console.log("Invalid values entered");
+            let errorSpace = document.getElementById("error_box");
+            errorSpace.innerText = "Please enter valid values!";
+        }
+        */
+
+        //Prints error message for odds input
+        function printOddsError() {
+            console.log("Invalid values entered");
+            let errorSpace = document.getElementById("error_box_odds");
+            errorSpace.innerText = "Please enter valid values!";
+        }
+
+        //Sets input variables to user input
+        //Checks all user values are valid
+        //If values are valid, prints name input fields for each racer (No longer required for v1.1)
+        //If individual odds are selected, prints odds value fields for each racer
+        //Hides the settings section
+        function generateNameInput() {
+            racersInput = document.getElementById("racer_num_input").value;
+            segmentsInput = document.getElementById("segment_num_input").value;
+            timeDelayInput = document.getElementById("interval_input").value * 1000;
+            successCheckInput = ( 100 - document.getElementById("success_input").value ) / 100;
+            /*
+            if (racersInput < 1) {
+                printSettingsError();
+            }
+            else if (segmentsInput < 1) {
+                printSettingsError();
+            }
+            else if (timeDelayInput < 1) {
+                printSettingsError();
+            }
+            else if (successCheckInput < 0 && indivOdds === false) {
+                printSettingsError();
+            }
+            else if (successCheckInput > 0.999 && indivOdds === false) {
+                printSettingsError();
+            }
+            else {
+            */
+            let inputSpace = document.getElementById("name_input");
+            document.getElementById("control_space").style.display = "none";
+            inputSpace.innerHTML = `<h4>Racer Name Entry</h4>`
+            for (let i = 0; i < racersInput; i++) {
+                inputSpace.innerHTML += `
+                <label for="racer_name_${i+1}">Name of Racer ${i+1}:</label>
+                <br>
+                <input type="text" class="name_slot" id="racer_name_${i+1}" name="racer_name_${i+1}" value="Racer ${i+1}" maxlength="70" style="width: 250px;">`;
+                if (indivPerc === true) {
+                    inputSpace.innerHTML += `<span> Success Rate:</span><input type="number" id="racer_perc_${i+1}" name="racer_perc_${i+1}" value="50" min="1" max="100" style="width: 50px;" onchange="validatePercValues();"><span>%</span>`;
+                }
+                else if (indivOdds === true) {
+                    inputSpace.innerHTML += `<span> Odds:</span><input type="number" id="racer_odds_${i+1}" name="racer_odds_${i+1}" value="1" min="0.01" step="0.01" style="width: 50px;" onchange="validateOddsValues();"><span>/1</span>`;
+                }
+                inputSpace.innerHTML += `<br><br>`;
+                console.log("Generating name input " + (i+1));
+            }
+            inputSpace.innerHTML += `<br><p id="error_box_odds" class="error_space"></p><button type="button" onclick="javascript:oddsCheck();">Enter Racers</button>`;
+        }
+        //}
+
+        //Checks if data is valid within the min/max ranges set
+        //If data isn't valid, it's automatically set to the nearest valid value
+        function validatePercValues() {
+            for (let i = 0; i < racersInput; i++) {
+                let input = document.getElementById("racer_perc_" + (i + 1));
+                if (input.value === "") {
+                    input.value = 1;
+                }
+                else if (input.value < 1) {
+                    input.value = 1;
+                }
+                else if (input.value > 100) {
+                    input.value = 100;
+                }
+            }
+        }
+
+        //Checks if data is valid within the min/max ranges set
+        //If data isn't valid, it's automatically set to the nearest valid value
+        function validateOddsValues() {
+            for (let i = 0; i < racersInput; i++) {
+                let input = document.getElementById("racer_odds_" + (i + 1));
+                if (input.value === "") {
+                    input.value = 1;
+                }
+                else if (input.value < 0.01) {
+                    input.value = 0.01;
+                }
+            }
+        }
+
+        //Checks if indicidual odd values are valid and generates race
+        //If not, prints an error message
+        //Not required for v1.1
+        function oddsCheck() {
+            /*
+            if (indivOdds === true) {
+                let invalidChecker = 0
+                for(let i = 0; i < racersInput; i++) {
+                    let oddsSlot = "racer_odds_" + (i+1);
+                    let rawOdds = document.getElementById(oddsSlot).value;
+                    if (rawOdds < 0.01) {
+                        invalidChecker ++;
+                    }
+                }
+                if (invalidChecker > 0) {
+                    printOddsError();
+                }
+                else {
+                    generateRace();
+                }
+
+            }
+            else {
+                generateRace();
+            }
+            */
+            generateRace();
+        }
+        
+        //Empties winner array in case of repeat race
+        //Clears winner announcement section
+        //Hides the name input section
+        //Creates racer array and assigns it to global variable
+        //Creates and prints lanes for each racer
+        function generateRace() {
+            winners = [];
+            let winnerSpace = document.getElementById("announce_winner");
+            winnerSpace.innerHTML = "";
+            document.getElementById("name_input").style.display = "none";
+            allRacers = generateRacers();
+            console.log("Generating racers...");
+            console.log(allRacers);
+
+            generateLanes();
+            renderLanes();
+            //Enable for infinite race loop
+            //startRace();
+        }
+
+        //Creates a new array of racers
+        //Assigns each racer a name with user value
+        //If user input field is blank, assigns name "Racer [x]"
+        //Assigns each racer an array of track segments
+        //Assigns an odds value based on either global success value or individual odds value
+        function generateRacers() {
+            let racers = new Array();
+            racersInput = document.getElementById("racer_num_input").value;
+
+            for(let i = 0; i < racersInput; i++) {
+                
+                let nameSlot = "racer_name_" + (i+1);
+                let name = document.getElementById(nameSlot).value;
+                let randomNum
+
+                if (name === "") {
+                    name = "Racer " + (i+1);
+                }
+
+                let segment = generateSegments();
+
+                if (indivPerc === true) {
+                    let percSlot = "racer_perc_" + (i+1);
+                    let percOdds = document.getElementById(percSlot).value;
+                    randomNum = (100 - percOdds) / 100;
+                }
+                else if (indivOdds === true) {
+                    let oddsSlot = "racer_odds_" + (i+1);
+                    let rawOdds = document.getElementById(oddsSlot).value;
+                    let convOdds = 1 / (rawOdds + 1);
+                    randomNum = 1 - ( convOdds ** (1/segmentsInput) );
+                }
+                else {
+                    randomNum = successCheckInput;
+                }
+
+                let racer = {Name: name, Segments: segment, Odds: randomNum, Success: 0};
+                racers.push(racer);
+                }
+                return racers;
+            }
+
+        //Creates an array of track segments
+        //Each segment is assigned a status value of 'false'
+            function generateSegments() {
+            let segment = new Array ();
+            for(let i = 0; i < segmentsInput; i++) {
+                let chunk = {Status: "empty"};
+                segment.push(chunk);
+            }
+            return segment;
+        }
+
+
+        //Creates the HTML space for lanes for each racer
+        //Creates a button to start the race
+        function generateLanes() {
+            console.log("Generating lanes...");
+            let raceTrack = document.getElementById("race_track");
+            raceTrack.innerHTML = "";
+            for (let i = 0; i < allRacers.length; i++) {
+                raceTrack.innerHTML += `<div><div class="lane_racer_name">${allRacers[i].Name}</div><div class="lane_content" id="lane_${i+1}"></div><br></div>`;
+            }
+            raceTrack.innerHTML += `<br><button type="button" id="start_button" onclick="javascript:startRace();">Start Race</button>`;
+        }
+
+        //Hides the "start race" button
+        //Starts an interval for the race tick
+        function startRace() {
+            document.getElementById("start_button").style.display = "none";
+            console.log("Race initiated");
+            raceTimer = setInterval(raceTick,timeDelayInput);
+        }
+
+        //Stops race tick interval
+        //Counts how many racers reached the last track segment and adds them to the winners array
+        //If the number of winners is only 1, their name is printed in the winner announcement section
+        //If there are more than 1 winners, the last randomCheck value is compared
+        //The racer with the highest randomCheck value is printed in the winner announcement section
+        //Scrolls screen to winner announcement section
+        function stopRace() {
+            console.log("Race finish!");
+            clearInterval(raceTimer);
+            console.log("Final state of racers...");
+            console.log(allRacers);
+            let winnerCounter = 0
+            for (i = 0; i < allRacers.length; i++) {
+                let lastSegment = allRacers[i].Segments.length - 1;
+                if (allRacers[i].Segments[lastSegment].Status === "success") {
+                    winnerCounter ++;
+                    let winner = {Name: allRacers[i].Name, Success: allRacers[i].Success}
+                    winners.push(winner);
+                }
+            }
+            console.log("Racers who made it to the end...");
+            console.log(winners);
+
+            setTimeout(stopAnim, 2000);
+            
+            renderLanes();
+            let winnerSpace = document.getElementById("announce_winner");
+            if (winnerCounter === 1) {
+                console.log("Single winner! The winner is " + winners[0].Name);
+                
+                winnerSpace.innerHTML += `<p class="winner_is">And the winner is...</p><div class="winner_name">${winners[0].Name}</div><br><br><button type="button" onclick="javascript:generateRace();">Same Racers</button><span>   </span><button type="button" onclick="javascript:window.location.reload();">Reset</button>`;
+                winnerSpace.scrollIntoView({behavior: "smooth"});
+            }
+            else {
+                let photoWinner
+                let photoWinnerSuccess = Math.max(...winners.map(item => item.Success));
+                for (x = 0; x < winners.length; x++) {
+                    if (winners[x].Success === photoWinnerSuccess) {
+                        photoWinner = winners[x].Name;
+                        console.log("Winner with the highest randomCheck...");
+                        console.log(photoWinner);
+                    }
+                }
+                console.log("Photo finish! The winner is " + photoWinner);
+                winnerSpace.innerHTML += `<p class="photo_finish">Photo finish!</p><p class="winner_is">And the winner is...</p><div class="winner_name">${photoWinner}</div><br><br><button type="button" onclick="javascript:generateRace();">Same Racers</button><span>   </span><button type="button" onclick="javascript:window.location.reload();">Reset</button>`;
+                winnerSpace.scrollIntoView({behavior: "smooth"});
+            }
+            //Enable for infinite race loop
+            //generateRace();
+        }
+
+        function stopAnim() {
+            for (i = 0; i < allRacers.length; i++) {
+                for (x = 0; x < allRacers[i].Segments.length; x++) {
+                    if (allRacers[i].Segments[x].Status === "success") {
+                        allRacers[i].Segments[x].Status = "full";
+                    }
+                    else if (allRacers[i].Segments[x].Status === "fail") {
+                        allRacers[i].Segments[x].Status = "empty";
+                    }
+                }
+            }
+            renderLanes();
+        }
+
+        //Loops through each track segment of each racer
+        //If segment status is true, it's ignored
+        //If segment status is false, a random value is assigned to randomCheck
+        //If the randomCheck is higher than the racer's odds value, status is turned to true and the loop is broken
+        //If the randomCheck is lower than the success value, status remains false and the loop is broken
+        //After each cycle of all racers, another cycle of racers occurs to check if any of them have reached the end of their track segments
+        //If any racers have reached the end of the track, the race ends
+        function raceTick() {
+            console.log("tick");
+            for (i = 0; i < allRacers.length; i++) {
+                for (x = 0; x < allRacers[i].Segments.length; x++) {
+                    
+                    if (allRacers[i].Segments[x].Status === "empty" || allRacers[i].Segments[x].Status === "fail") {
+                        let randomCheck = Math.random();
+                        allRacers[i].Success = randomCheck;
+
+                        if (randomCheck > allRacers[i].Odds ) {
+                            allRacers[i].Segments[x].Status = "success";
+                            console.log(allRacers[i].Name + " scores " + randomCheck + " - Success!");
+                            break;
+                        }
+                        else {
+                            allRacers[i].Segments[x].Status = "fail";
+                            console.log(allRacers[i].Name + " scores " + randomCheck + " - Fail!");
+                            break;
+                        }
+                    }
+                    else if (allRacers[i].Segments[x].Status === "success") {
+                        allRacers[i].Segments[x].Status = "full";
+                    }
+                }
+            }
+            for (i = 0; i < allRacers.length; i++) {
+                let lastSegment = allRacers[i].Segments.length - 1;
+                if (allRacers[i].Segments[lastSegment].Status === "success") {
+                    stopRace();
+                    break;
+                    }
+            }
+            renderLanes();
+        }      
+        
+        //Cycles through racers and prints track segments into the lanes according to segment status
+        function renderLanes() {
+            for (let i = 0; i < allRacers.length; i++) {
+                let laneNumber = "lane_" + (i+1);
+                let laneSpace = document.getElementById(laneNumber);
+                laneSpace.innerHTML = ""
+                for (let x = 0; x < allRacers[i].Segments.length; x++) {
+                    if (allRacers[i].Segments[x].Status === "empty") {
+                        //Initial symbols for segments - Rendered as ugly emojis on some phones (namely mine)
+                        //laneSpace.innerHTML += `<span class="segment_empty">☐;</span>`;
+                        laneSpace.innerHTML += `<span class="segment_empty">■</span>`;
+                    }
+                    else if (allRacers[i].Segments[x].Status === "fail") {
+                        laneSpace.innerHTML += `<span class="segment_fail">■</span>`;
+                    }
+                    else if (allRacers[i].Segments[x].Status === "success") {
+                        laneSpace.innerHTML += `<span class="segment_success">■</span>`;
+                    }
+                    else {
+                        //laneSpace.innerHTML += `<span class="segment_full">☒;</span>`;
+                        laneSpace.innerHTML += `<span class="segment_full">■</span>`;
+                    }
+                }
+            }
+        }
+
+        //Toggles between dark mode and light mode
+        //Saves choice to Local Storage
+        function toggleDisplayMode () {
+            let body = document.body;
+            if (lightMode === false) {
+                body.classList.add("light_mode");
+                lightMode = true;
+                localStorage.setItem("mode", "light");
+            }
+            else {
+                body.classList.remove("light_mode");
+                lightMode = false;
+                localStorage.setItem("mode", "dark");
+            }
+        }
+
+        //Loads light/dark mode from Local Storage
+        function loadMode() {
+            let mode = localStorage.getItem("mode");
+            let body = document.body;
+            console.log(mode);
+            if (mode === "light") {
+                body.classList.add("light_mode");
+                lightMode = true;
+            }
+            else if (mode === "dark") {
+                body.classList.remove("light_mode");
+                lightMode = false;
+            }
+        }
+
+    </script>
+    <style>
+        @keyframes fail {
+            from {color: #FF70A6;}
+            to {color: gray;}
+        }
+        @keyframes fail_light {
+            from {color: crimson;}
+            to {color: lightgray;}
+        }
+        @keyframes success {
+            from {color: #FFD25A;}
+            to {color: #35CE8D;}
+        }
+        @keyframes success_light {
+            from {color: yellow;}
+            to {color: green;}
+        }
+        body {
+            background-color:#202020;
+            color: white;
+            font-family: Verdana;
+        }
+        header{
+            max-width: 100%;
+            width: 1400px;
+            margin: 10px auto;
+            padding: 0 40px;
+            box-sizing: border-box;
+        }
+        h1{
+            text-align: center;
+            color: #FFD25A;
+        }
+        h4{
+            color: #FFD25A;
+        }
+        main {
+            max-width: 100%;
+            width: 1400px;
+            margin: 40px auto;
+            padding: 0 40px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        footer {
+            position:fixed;
+            bottom:0;
+            width:98%;
+            height:60px;
+            text-align: end;
+            color: #474747;
+            z-index: -1;
+        }
+        .light_mode footer {
+            color: #e9e9e9;
+        }
+        button {
+            border-radius: 4px;
+            color: black;
+            background-color:lightgray;
+            border: none;
+            font-weight: bold;
+            padding: 6px 10px;
+        }
+        button:hover {
+            color: white;
+            background-color:gray;
+        }
+        .light_mode button {
+            color: white;
+            background-color:gray;
+        }
+        .light_mode button:hover {
+            color: black;
+            background-color:lightgray;
+        }
+        .lane_content {
+            font-size: 3.1em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word;
+            }
+        .segment_empty {
+            color: gray;
+        }
+        .segment_fail {
+            color: gray;
+            animation-name: fail;
+            animation-duration: 1s;
+        }
+        .segment_success {
+            color: #35CE8D;
+            animation-name: success;
+            animation-duration: 2s;
+        }
+        .segment_full {
+            color: #35CE8D;
+        }
+        .winner_is {
+            font-style: italic;
+        }
+        .photo_finish {
+            font-size: 2em;
+            font-family: 'Brush Script MT';
+            color: #FFD25A;
+        }
+        .winner_name {
+            font-weight: bold;
+            font-size: 3em;
+            color: #35CE8D;
+        }
+        .lane_racer_name {
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+        .error_space {
+            font-weight: bold;
+            color: #FF70A6;
+        }
+        .warning {
+            color: #FF70A6;
+        }
+        .light_mode {
+            background-color:white;
+            color: black;
+        }
+        .light_mode h1{
+            color: black;
+        }
+        .light_mode h4{
+            color: black;
+        }
+        .light_mode .error_space{
+            color: crimson;
+        }
+        .light_mode .warning{
+            color: crimson;
+        }
+        .light_mode .segment_empty {
+            color: lightgray;
+        }
+        .light_mode .segment_fail {
+            color: lightgray;
+            animation-name: fail_light;
+            animation-duration: 1s;
+        }
+        .light_mode .segment_success {
+            color: green;
+            animation-name: success_light;
+            animation-duration: 2s;
+        }
+        .light_mode .segment_full{
+            color: green;
+        }
+        .light_mode .photo_finish {
+            color: black;
+        }
+        .light_mode .winner_name {
+            font-weight: bold;
+            font-size: 3em;
+            color: green;
+        }
+        @media screen and (max-width: 696px){
+        .lane_content {
+            font-size: 2.5em;
+        }
+        }
+        @media screen and (max-width: 600px){
+        header{
+            margin: 10px auto;
+            padding: 0 5px;
+        }
+        main {
+            padding: 0 5px;
+        }
+        footer {
+            width:94%;
+        }
+        .lane_content {
+            font-size: 1.5em;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            word-wrap: break-word;
+            }
+        .lane_racer_name {
+            font-size: 1.2em;
+        }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <button type="button" onclick="javascript:toggleDisplayMode();">Light/Dark</button>
+        <h1>DayAtTheRac.es</h1>
+    </header>
+    <main>
+        <div id="control_space">
+            <p class="description">A dumb random name picker that simulates the excitement of an actual race.</p>
+            <br>
+            <h4>Race Settings</h4>
+            <label for="racer_num_input">Number of Racers:</label>
+            <br>
+            <input type="number" id="racer_num_input" name="racer_num_input" value="2" min="1" style="width: 50px;" onchange="validateValues();">
+            <br>
+            <br>
+            <label for="segment_num_input">Race Length:</label>
+            <br>
+            <input type="number" id="segment_num_input" name="segment_num_input" value="15" min="1" style="width: 50px;" onchange="validateValues();">
+            <br>
+            <br>
+            <label for="interval_input">Interval Time (Seconds):</label>
+            <br>
+            <input type="number" id="interval_input" name="interval_input" value="1" min="0.01" step="0.01" style="width: 50px;" onchange="validateValues();">
+            <div id="time_warning" style="display: none;"><span class="warning"><i>Warning! Race may take a while. You probably want to keep this under 3 Seconds or so.</i></span></div>
+            <div id="time_space"><br><br></div>
+            <br>
+            <input type="radio" id="same_odds" name="odds_radio" value="same" onclick="javascript:toggleSuccessInput()" checked>
+            <label for="same_odds">Same odds for all racers</label>
+            <br>
+            <input type="radio" id="indiv_percent" name="odds_radio" value="indivperc" onclick="javascript:toggleSuccessInput()">
+            <label for="indiv_percent">Individual odds for racers (%)</label>
+            <br>
+            <input type="radio" id="indiv_odds" name="odds_radio" value="indiv" onclick="javascript:toggleSuccessInput()">
+            <label for="indiv_odds">Individual odds for racers (Racing Odds)</label>
+            <br>
+            <br>
+            <div id="success_input_space">
+            <label for="success_input">Interval Success Chance (%):</label>
+            <br>
+            <input type="number" id="success_input" name="success_input" value="50" min="1" max="100" style="width: 50px;" onchange="validateValues();">
+            </div>
+            <div id="perc_space" style="display: none;"><br><br></div>
+            <div id="odds_warning" style="display: none;"><span class="warning"><i>Warning! Experimental and somewhat inaccurate!</i></span><br><br></div>
+            <br>
+            <br>
+            <p id="error_box" class="error_space"></p>
+            <button type="button" onclick="javascript:generateNameInput();">Create Race</button>
+        </div>
+        <div id="name_input"></div>
+        <div id="race_track"></div>
+        <div id="announce_winner"></div>
+    </main>
+    <footer>
+        <p>© Callum West 2022</p> 
+    </footer>
+    <script>
+        //Internet Explorer detection
+        if (window.document.documentMode) {
+            console.log("Incompatible browser detected");
+            alert("Sorry! This browser is not supported.");
+        }
+        else {
+            console.log("Compatible browser detected");
+        }
+
+        loadMode();
+    </script>
+</body>
+</html>
